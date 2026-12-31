@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DINGO · Rotation profiles</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#122941;--muted:#536b7f;--green:#007c78;--purple:#7344b4;--gold:#ae5014;--line:#d2dfe5}
+body{margin:0;background:#f2f6f8;color:var(--navy);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1280px;margin:auto;padding:0 28px}
+header{background:var(--navy);color:white}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{padding-block:13px;font-size:13px;color:#d9e7ef}
+.brand{letter-spacing:.14em;font-weight:800;color:white}
+.brand span{color:#7fdbcf;margin-left:9px;font-weight:500}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,2.6vw,32px);letter-spacing:-.04em;margin-top:18px}
+h2{font-size:18px;letter-spacing:-.025em}
+p{color:var(--muted);margin-top:5px}
+small,.micro{color:var(--muted);font-size:12px}
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin:18px 0}
+label,.cap{font-size:12px;font-weight:600;color:var(--muted)}
+button,select{font:inherit;color:var(--navy);background:white;border:1px solid #bacbd4;border-radius:7px;cursor:pointer;padding:7px 10px}
+button:hover,select:hover{border-color:var(--green);background:#f3fbfb}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e99547}
+.controls select{display:block;width:100%;font-size:14px;padding:10px;margin-top:4px}
+.pair{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(334px,1fr);gap:16px}
+section,.pane{border:1px solid var(--line);background:white;border-radius:12px;padding:18px}
+.legend{display:flex;flex-wrap:wrap;gap:7px 19px;font-size:13px;margin:6px 0}
+.legend b:before{content:"";display:inline-block;width:16px;border-top:3px solid currentColor;vertical-align:middle;margin-right:5px}
+.like{color:var(--green)}.pen{color:var(--purple)}.true{color:var(--gold)}
+.legend b.pen:before,.legend b.true:before{border-top-style:dashed}
+#plot{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+.smallbtn, .pane select{font-size:12px}
+#speed{width:100%;accent-color:var(--green);margin:12px 0 5px}
+.switches{margin-top:5px}
+.readouts{margin-top:12px;display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.readouts>div{padding:8px;background:#f3f7f9;border-radius:6px;text-align:center}
+.readouts b{display:block;font-size:18px}
+#detail{font-size:13px}
+.pictures{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;width:min(100%,376px);margin:12px auto}
+.stamp{aspect-ratio:1;background:#14263d no-repeat;background-size:100% auto;image-rendering:pixelated;border-radius:4px}
+figure{margin:0}
+figcaption{font-size:12px;font-weight:600;margin-bottom:3px}
+summary{cursor:pointer;font-weight:650}
+details{margin:12px 0;color:var(--muted);font-size:13px}
+section{margin-top:16px}
+a{color:var(--green);text-decoration:none}
+.grid{overflow:auto}
+table{width:100%;margin:14px 0 10px;border-collapse:collapse;font-size:13px;white-space:nowrap}
+td,th{text-align:center;border-bottom:1px solid #e2e9ed;padding:6px 8px}
+th{font-weight:600;color:var(--muted);background:#f3f6fa}
+td:first-child,th:first-child{text-align:left}
+td button{font-size:13px;padding:5px 9px;min-width:123px;border:1px solid transparent}
+.hot{background:#fce7d7;color:#893706}
+.cool{background:#e2f4f1;color:#0d625d}
+.mid{background:#f2f5f8}
+td button.current{border:2px solid var(--navy);padding:4px 8px}
+.note{font-size:13px;line-height:1.6;margin-top:8px}
+footer{margin:14px 0 35px;font-size:13px;color:var(--muted)}
+#flag{color:#a13e0c}
+@media(max-width:890px){.pair{grid-template-columns:1fr}.pictures{grid-template-columns:repeat(4,1fr);width:100%}.controls{grid-template-columns:1fr 1fr}.controls label:first-child{grid-column:1/-1}}
+@media(max-width:560px){main,header>div{padding-inline:12px}.pane,section{padding:12px}.pictures{grid-template-columns:1fr 1fr}.legend{font-size:12px}.controls{gap:8px}.controls select{padding:8px 2px;font-size:12px}.readouts b{font-size:15px}.readouts small{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">DINGO<span>R+C</span></div><div id="count"></div></div></header>
+<main>
+<h1>Which rotation speeds fit the same galaxy?</h1>
+<p>Compare the joint R+C likelihood with the fit that includes priors. Both refit the free emission map at every trial speed.</p>
+<p id="geometryInfo" class="note"></p>
+<div id="picker" class="controls">
+<label>Injected disk<select id="geometry"></select></label>
+<label>Emission<select id="light"></select></label>
+<label>Noise realization<select id="noise"></select></label></div>
+<div class="pair">
+<div class="pane">
+<div class="row"><h2>Projected speed at R₅₀</h2><select id="scale" aria-label="Vertical scale"><option value="20">Near minimum</option><option value="5">Detail</option><option value="0">Full range</option></select></div>
+<div class="legend"><b class="like">Pixels alone</b><b class="pen">With priors</b><b class="true">Injected speed</b></div>
+<svg id="plot" role="img" aria-label="Profile score versus projected speed in kilometers per second" viewBox="0 0 700 294"></svg>
+<div class="row switches"><label for="speed">Inspect <strong id="chosen"></strong> km/s</label>
+<div><button class="smallbtn" id="truth">Injected</button> <button class="smallbtn like" id="minimum">Pixel minimum</button> <button class="smallbtn pen" id="regular">Prior fit minimum</button></div></div>
+<input type="range" id="speed" min="0" step="1" aria-label="Trial speed grid index">
+<div id="detail" aria-live="polite"></div>
+<div class="readouts">
+<div><small>Injected · km/s</small><b class="true" id="actual"></b></div>
+<div><small>Pixel min · km/s</small><b class="like" id="ml"></b></div>
+<div><small>Prior fit min · km/s</small><b class="pen" id="mp"></b></div>
+</div>
+<p class="note">Lower is better. The solid line shows Δχ². The dashed line includes twice the change in prior penalty. Each curve has its own zero. Select a point or move the slider to inspect a fit.</p>
+<p id="flag" class="note"></p>
+</div>
+<div class="pane">
+<div class="row"><h2>Source and grisms</h2><select id="method" aria-label="Inspected fit"><option value="likelihood">Pixels alone</option><option value="penalized">With priors</option></select></div>
+<div class="pictures">
+<figure><figcaption>Injected emission</figcaption><div class="stamp" id="injected"></div></figure>
+<figure><figcaption id="fitted"></figcaption><div class="stamp" id="recovered"></div></figure>
+<figure><figcaption>R observation</figcaption><div class="stamp" id="rpic"></div></figure>
+<figure><figcaption>C observation</figcaption><div class="stamp" id="cpic"></div></figure>
+</div>
+<div class="note" id="params"></div>
+<p class="micro">Each 31 × 31 image uses its own peak and a square-root display scale. Negative pixels are clipped for display only.</p>
+</div>
+</div>
+<section>
+<div class="row"><h2>Compare all disks</h2><strong id="scope"></strong></div>
+<p class="note">Each cell shows the best sampled speed and the span in km/s of grid points within 4 of the minimum. A star marks separated groups. A dagger marks a flagged fit. Select a cell to open its profile above.</p>
+<p id="stats" class="note"></p>
+<div class="grid"><table><thead><tr><th>Disk</th><th>PA</th><th>R₅₀</th><th>Inclination</th><th>True km/s</th><th>Smooth</th><th>Knot +</th><th>Knot −</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="micro">Teal marks a grid minimum at the injected speed. Orange marks an absolute error of at least 50 km/s. A span can straddle gaps between minima. Inspect the profile before interpreting it.</p>
+<details><summary>How to read this experiment</summary>
+<p>Each angle is measured counterclockwise from the detector x axis. The projected speed is V(R₅₀) sin i. The reported aperture is the smooth disk half-light radius in pixels. For a stationary disk the fitted position angle, inclination and turnover carry no velocity information.</p>
+<p>The two knots lie on opposite sides of the same disk. Each contains 20% of the line flux. Reusing each random field across the grid isolates changes in the source. The R and C fields are independent. Noiseless controls use the same reference noise scale of 0.02 for comparison.</p>
+<p>The fit assumes known relative registration. It solves for a nonnegative map, disk angle, inclination, turnover radius and center. The prior fit uses the standard velocity prior, a 0.5 pixel center prior and a 5° inclination prior centered 2° above the injection. An optional simulated imaging prior gives both directions along the major axis equal weight. The pixel fit retains only the hard physical bounds. The generator integrates the Gaussian response over detector pixels independently of the fitter.</p>
+<p>Points show local minima found from multiple starts. Lines only connect the samples. The horizontal reference at 4 is descriptive. No probability or calibrated confidence level is assigned to it. Grid endpoints and the spacing between speeds limit apparent precision.</p>
+</details>
+</section>
+<footer>DINGO · Matched mock experiments &nbsp; / &nbsp; <a href="summary.csv">Profile summary</a> &nbsp; / &nbsp; <a href="profiles.csv">All fitted grid points</a> &nbsp; / &nbsp; <a href="design.json">Experiment design</a></footer>
+</main>
+<script type="application/json" id="data">__SCAN_DATA__</script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const {speeds,cases}=JSON.parse($('data').textContent)
+const unique = array => Array.from(new Set(array))
+const key = c => [c.angle,c.radius,c.truth,c.inclination].join('_')
+const disks=unique(cases.map(key)).map(k=>cases.find(c=>key(c)===k))
+const codes=unique(cases.map(c=>String(c.seed)))
+const lights={smooth:'Smooth disk',positive:'Knot +',negative:'Knot −'}
+const noise=c=>c.seed===null?'Noiseless':'Seed '+c.seed
+const index=new Map(cases.map(c=>[[key(c),c.light,String(c.seed)].join('/'),c]))
+const label=c=>c.radius!==2?'Larger disk':c.inclination!==58?'Inclination':c.truth===0?'Stationary':c.truth!==100?'Speed':'Reference'
+const version=['likelihood','penalized']
+const inputs=['geometry','light','noise']
+let current
+let j=0
+function fill(id,items){for(const [val,text] of items) $(id).add(new Option(text,val))}
+fill('geometry',disks.map(c=>[key(c),label(c)+' · PA '+c.angle+'° · R₅₀ '+c.radius+' px · '+c.truth+' km/s · i '+c.inclination+'°']))
+fill('noise',codes.map(k=>[k,noise(cases.find(c=>String(c.seed)===k))]))
+fill('light',Object.entries(lights))
+$('count').textContent=disks.length+' disk settings   /   '+cases.length+' mocks   /   '+speeds.length+' speeds'
+$('speed').max=speeds.length-1
+const x=v=>52+v/speeds.at(-1)*622
+function graph(){
+ const s=$('scale').value
+ const ymax=Number(s)||Math.max(5,Math.ceil(Math.max(...version.flatMap(k=>current[k].values))/5)*5)
+ const y=d=>244-d*222/ymax
+ const text=(xx,yy,string,anchor='middle',color='#4a6276')=>'<text x="'+xx+'" y="'+yy+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="13">'+string+'</text>'
+ const line=(x1,y1,x2,y2,color,dash='none',w=1)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'
+ let h='<defs><clipPath id="bounds"><rect x="46" y="22" width="640" height="229"/></clipPath></defs>'
+ h+='<rect x="52" y="'+y(4)+'" width="622" height="'+(244-y(4))+'" fill="#eef6f6"/>'
+ for(let k=0;k<=5;k++){
+   const d=k*ymax/5
+   h+=line(52,y(d),674,y(d),'#dce6e9')+text(42,y(d)+4,Math.round(d),'end')
+ }
+ h+=text(18,14,'Δ','start')
+ h+=line(52,y(4),674,y(4),'#9bb5b6','3 3')
+ for(let s=0;s<=speeds.at(-1);s+=50) h+=text(x(s),264,s)
+ h+=text(363,288,'Projected rotation speed  (km/s)')
+ const t=x(current.truth),sel=x(speeds[j])
+ h+=line(t,19,t,244,'#ae5014','4 3',2)
+ h+=line(sel,16,sel,244,'#122941','2 2',1.5)
+ h+=text(sel,13,speeds[j],'middle','#122941')
+ for(const [i,k] of version.entries()){
+   const vals=current[k].values, col=['#007c78','#7344b4'][i],active=$('method').value===k
+   const coords=speeds.map((s,q)=>x(s)+','+y(vals[q])).join(' ')
+   h+='<polyline clip-path="url(#bounds)" points="'+coords+'" fill="none" stroke="'+col+'" stroke-width="'+(active?3.2:2.2)+'" stroke-dasharray="'+(i?'7 4':'none')+'"/>'
+   for(let q=0;q<speeds.length;q++){
+     const xx=x(speeds[q]),yy=y(vals[q]),r=q===j?6:3.4
+     if(yy<22){
+       h+='<path fill="'+col+'" d="M '+(xx+(i?4:-4))+' 20 l-3 6 h6Z"/>'
+     }else{
+       h+='<circle cx="'+xx+'" cy="'+yy+'" r="'+r+'" stroke="'+col+'" stroke-width="2" fill="'+(active?col:'white')+'"/>'
+     }
+   }
+ }
+ $('plot').innerHTML=h
+}
+function stamp(id,i){
+ const frames=3+2*speeds.length
+ $(id).style.backgroundPosition='0 '+(100*i/(frames-1))+'%'
+}
+function move(i){
+ j=i
+ const v=speeds[i],kind=$('method').value, data=current[kind]
+ $('speed').value=i
+ $('speed').setAttribute('aria-valuetext',v+' km/s')
+ $('chosen').textContent=v
+ $('fitted').textContent='Recovered at '+v+' km/s'
+ stamp('recovered',3+speeds.length*version.indexOf(kind)+i)
+ $('detail').innerHTML='<span class="like">Pixels alone  Δ '+current.likelihood.values[i].toFixed(2)+'</span> &nbsp; · &nbsp; <span class="pen">With priors  Δ '+current.penalized.values[i].toFixed(2)+'</span>'
+ $('params').innerHTML=(v?'<b>Disk PA '+data.pa[i]+'°</b> &nbsp; · &nbsp; i '+data.inc[i]+'° &nbsp; · &nbsp; R<sub>t</sub> '+data.rt[i]+' px':'<b>Stationary disk</b> · Geometry is unconstrained')+'<br>χ² '+data.chi[i].toFixed(2)+' &nbsp; · &nbsp; Prior penalty '+data.penalty[i].toFixed(2)
+ const notices=[]
+ if(data.warnings.length) notices.push('Optimizer warning at '+data.warnings.join(', ')+' km/s.')
+ if(data.values.at(-1)<=4) notices.push('The near-minimum region reaches the upper grid edge.')
+ if(data.groups>1) notices.push('Separated speed ranges come within 4 of the best score.')
+ if(Number($('scale').value)) notices.push('Triangles mark values above the displayed range.')
+ $('flag').textContent=notices.join(' ')
+ graph()
+}
+function median(a){a.sort((x,y)=>x-y);return (a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2}
+function table(){
+ const kind=$('method').value,seed=$('noise').value
+ $('scope').textContent=$('method').selectedOptions[0].text+' · '+noise(current)
+ const shown=cases.filter(c=>String(c.seed)===seed)
+ const err=shown.map(c=>Math.abs(c[kind].best-c.truth))
+ $('stats').textContent=shown.length+' cases   /   Median absolute grid error '+median(err)+' km/s   /   '+err.filter(v=>v>=50).length+' errors of at least 50 km/s'
+ $('rows').innerHTML=disks.map(g=>{
+   let row='<tr><td>'+label(g)+'</td><td>'+g.angle+'°</td><td>'+g.radius+' px</td><td>'+g.inclination+'°</td><td>'+g.truth+'</td>'
+   for(const light of Object.keys(lights)){
+     const c=index.get([key(g),light,seed].join('/'))
+     if(!c){row+='<td>—</td>';continue}
+     const f=c[kind],e=Math.abs(f.best-c.truth)
+     const color=e>=50?'hot':e===0?'cool':'mid'
+     row+='<td><button class="'+color+(c===current?' current':'')+'" data-case="'+c.case+'"><b>'+f.best+'</b> &nbsp; / &nbsp; '+f.span+(f.groups>1?'*':'')+(f.warnings.length?'†':'')+'</button></td>'
+   }
+   return row+'</tr>'
+ }).join('')
+}
+function pick(c,position){
+ if(!c) return
+ current=c
+ $('geometry').value=key(c)
+ $('noise').value=String(c.seed)
+ $('light').value=c.light
+ $('geometryInfo').textContent='Map spacing '+c.map_spacing+' px · '+(c.pa_sigma===null?'No PA prior':'Simulated imaging axis '+c.pa_mean+'° · PA prior width '+c.pa_sigma+'°')
+ $('actual').textContent=c.truth
+ $('ml').textContent=c.likelihood.best
+ $('mp').textContent=c.penalized.best
+ const bg='url("data:image/png;base64,'+c.images+'")'
+ for(const id of ['injected','recovered','rpic','cpic']) $(id).style.backgroundImage=bg
+ stamp('injected',0);stamp('rpic',1);stamp('cpic',2)
+ move(position??speeds.indexOf(c[$('method').value].best))
+ table()
+}
+for(const id of inputs) $(id).onchange=()=>pick(index.get(inputs.map(k=>$(k).value).join('/')))
+$('rows').onclick=e=>{const b=e.target.closest('button');if(b){pick(cases.find(c=>c.case===b.dataset.case));$('picker').scrollIntoView()}}
+$('speed').oninput=()=>move(Number($('speed').value))
+$('method').onchange=()=>{move(j);table()}
+$('scale').onchange=()=>move(j)
+$('truth').onclick=()=>move(speeds.indexOf(current.truth))
+$('minimum').onclick=()=>{$('method').value='likelihood';pick(current)}
+$('regular').onclick=()=>{$('method').value='penalized';pick(current)}
+$('plot').onclick=event=>{
+ const p=new DOMPoint(event.clientX,event.clientY).matrixTransform($('plot').getScreenCTM().inverse())
+ const ds=speeds.map(v=>Math.abs(p.x-x(v)))
+ move(ds.indexOf(Math.min(...ds)))
+}
+pick(cases.find(c=>c.case===location.hash.slice(1))??cases.find(c=>c.angle===35&&c.light==='positive'&&c.seed===31000)??cases[0])
+</script>
+</body>
+</html>

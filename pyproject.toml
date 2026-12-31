@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "setuptools_scm"]
+requires = ["setuptools>=77", "setuptools_scm"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,20 +9,53 @@ description = "Dispersion-based INference for Galaxy Observations using R+C Gris
 authors = [
   {name = "Yichen Liu", email = "yichenliu@arizona.edu"}
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
 dependencies = [
   "numpy",
   "torch",
   "astropy",
   "matplotlib",
-  "reproject",
+  "scipy",
+  "threadpoolctl>=3.1",
+  "pyyaml",
+  "emcee>=3.1",
+  "h5py",
+  "corner",
+  "tqdm",
 ]
-readme = "README.md"
-license = "MIT"
+
+[project.scripts]
+dingo = "dingo.cli:main"
+
+[project.optional-dependencies]
+# Notebook and imaging helpers are independent of the v6 sampler.
+notebooks = ["pandas", "ipywidgets", "ipykernel", "nbformat", "nbclient"]
+# PySersic 0.1.5 passes a flat posterior dictionary to the pre-1.0 ArviZ API.
+imaging = [
+  "jax>=0.4.30", "numpyro>=0.15", "arviz>=0.23.4,<1", "pysersic>=0.1.5,<0.2",
+  "pandas", "ipywidgets", "ipykernel", "nbformat", "nbclient",
+]
+test = ["pytest", "pandas", "nbformat", "ipython"]
 
 [tool.setuptools.packages.find]
-include = ["dingo"]
+where = ["src"]
+include = ["dingo", "dingo.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"dingo.validation" = ["velocity_scan.html"]
 
 [tool.setuptools_scm]
+git_describe_command = "git describe --dirty --tags --long --match v[0-9]*"
+fallback_version = "0.0.0+source"
 version_scheme = "no-guess-dev"
 local_scheme = "node-and-date"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
