@@ -1,0 +1,32 @@
+# Copy to configs/dingo.yaml in your project. Paths are relative to that file.
+data: ../data
+morphology: ../morphology
+calibration: ../../grism_cal
+output: ../results/fit
+reference: null
+sources: [1]
+device: auto
+workers: 8
+inputs: auto
+fit:
+  emission: free  # free or sersic
+  grisms: RC      # RC, R or C
+  max_evaluations: 400
+  # For the F444W calibration in docs/usage.md, replace the next line with
+  # instrumental_response: empirical
+  psf_sigma_pixels: 1.0
+  subpixel: 2
+  r_offset_limit: 3.0
+  map_spacing: 1.5  # free map node spacing, 1 to 10 pixels including fractional values
+  # Optional imaging axis prior in degrees. Example width for sensitivity tests.
+  # pa_table: ../tables/imaging_pa.csv  # source_id,pa_cutout_deg
+  # pa_sigma: 15
+  velocity_prior: flat-v50-log-rt
+inclination_sigma: 5.0
+center_box: 4.0
+center_prior: {sigma: 0.5}
+sampling:
+  seed: 2
+  walkers: 32
+  warmup: 1000
+  draws: [4000, 8000, 16000]
